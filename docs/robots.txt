@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://quietstack-labs.github.io/tokenguard-scanner/sitemap.xml

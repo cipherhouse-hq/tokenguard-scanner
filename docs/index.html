@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101414">
+  <title>TokenGuard | EVM Token Risk Scanner</title>
+  <meta name="description" content="Look up EVM contracts and check honeypot flags, buy and sell taxes, holder concentration and live DEX liquidity.">
+  <link rel="canonical" href="https://quietstack-labs.github.io/tokenguard-scanner/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TokenGuard | EVM Token Risk Scanner">
+  <meta property="og:description" content="Check honeypots, taxes and liquidity before a swap.">
+  <meta property="og:url" content="https://quietstack-labs.github.io/tokenguard-scanner/">
+  <meta property="og:image" content="https://quietstack-labs.github.io/tokenguard-scanner/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TokenGuard | EVM Token Risk Scanner">
+  <meta name="twitter:description" content="Check honeypots, taxes and liquidity before a swap.">
+  <meta name="twitter:image" content="https://quietstack-labs.github.io/tokenguard-scanner/social.png">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"TokenGuard","applicationCategory":"FinanceApplication","operatingSystem":"Web","url":"https://quietstack-labs.github.io/tokenguard-scanner/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="./"><span class="mark">TG</span> TokenGuard</a>
+      <nav aria-label="Sections"><a href="#scanner">Scanner</a><a href="#kit">Bot kit</a><a href="#audit">Audit</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="scanner" aria-labelledby="title">
+      <div class="hero">
+        <p class="eyebrow"><span class="dot"></span> EVM TOKEN SCANNER</p>
+        <h1 id="title">Check the token<br>before you trade.</h1>
+        <p class="lead">Look up a contract or ticker for live DEX market data and contract risk signals.</p>
+      </div>
+      <div class="terminal">
+        <form id="search">
+          <div class="input-group"><label for="query">Ticker or contract address</label><input id="query" name="query" maxlength="64" required placeholder="e.g. WBTC or 0x…" autocomplete="off" spellcheck="false"></div>
+          <div class="input-group"><label for="chain">Network</label><select id="chain" name="chain"><option value="">All supported networks</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="arbitrum">Arbitrum</option><option value="bsc">BNB Chain</option><option value="polygon">Polygon</option></select></div>
+          <button class="primary" type="submit">Scan token <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="presets" id="presets"><span>Quick scan</span></div>
+        <noscript><p>Enable JavaScript to run a scan.</p></noscript>
+        <p id="status" role="status">Select a preset or enter a token to begin.</p>
+        <div id="candidates" hidden></div>
+      </div>
+      <section class="report" id="report" aria-label="Scan report" hidden>
+        <div class="report-head">
+          <div><h2 id="token"></h2><p id="address" class="mono"></p><p id="timestamp" class="meta"></p></div>
+          <div class="score" id="score"><span>RISK SCORE</span><strong id="score-value"></strong><span id="score-label"></span></div>
+        </div>
+        <div class="market" id="market"></div>
+        <div class="flags-head"><h3>Contract signals</h3><p class="meta" id="coverage"></p></div>
+        <ul id="flags" class="flags"></ul>
+        <p class="meta">Higher scores indicate more detected risk. Unknown signals reduce coverage. The holder metric sums up to 10 reported holders, excluding canonical burn addresses.</p>
+        <div class="report-actions"><a class="button" id="share" target="_blank" rel="noopener noreferrer">Share Risk Card on X ↗</a><a id="dex-link" target="_blank" rel="noopener noreferrer" hidden>View DEX pair ↗</a></div>
+      </section>
+    </section>
+    <section class="products" aria-label="Products and services">
+      <article class="product" id="kit">
+        <p class="eyebrow">FOR BOT OPERATORS</p>
+        <h2>Pre-Trade Bot Guard Kit</h2>
+        <p>Python and Node.js middleware and CLIs. Screen both sides of an ERC-20 swap and block execution on honeypot flags, excessive taxes or missing critical data.</p>
+        <details id="checkout">
+          <summary>Direct checkout <span>29 USDC</span></summary>
+          <p>Send exactly <strong>29 native USDC</strong> over Base, Arbitrum One or Ethereum Mainnet to the receiving address below. Network fees are separate.</p>
+          <p class="meta">Confirm the token contract against <a href="https://developers.circle.com/stablecoins/usdc-contract-addresses" target="_blank" rel="noopener noreferrer">Circle’s network list</a>. Transfers are irreversible.</p>
+          <code id="recipient">0x9bf9be52795B16B15984Cb031bA26A8718a05737</code>
+          <div class="actions"><button class="button" id="copy" type="button">Copy address</button><a class="button" href="mailto:admin@ratingplay.cc?subject=TokenGuard%20Kit%20%E2%80%94%20USDC%20receipt&amp;body=Network%3A%20%0D%0ATransaction%20hash%3A%20%0D%0ADelivery%20email%3A%20">Email transaction hash ↗</a></div>
+          <p class="meta" id="copy-status" role="status"></p>
+          <p class="meta">Delivery is by email after manual transaction verification. Send the network and hash only, along with your delivery email.</p>
+        </details>
+        <p class="meta">Gumroad checkout pending.</p>
+      </article>
+      <article class="product" id="audit">
+        <p class="eyebrow">FOR PROJECT TEAMS</p>
+        <h2>24h pre-launch security audit</h2>
+        <p>Request a scoped smart contract and dApp review before launch. Include the chain, repository and launch date. Scope, timing and fee are confirmed by email.</p>
+        <a class="button" href="mailto:admin@ratingplay.cc?subject=TokenGuard%20pre-launch%20audit&amp;body=Chain%3A%20%0D%0ARepository%3A%20%0D%0ALaunch%20date%3A%20%0D%0AReview%20scope%3A%20">Request an audit ↗</a>
+      </article>
+      <article class="product" id="partners">
+        <p class="eyebrow">FOR PARTNERS</p>
+        <h2>Sponsor this scanner</h2>
+        <p>Placement available for wallets, exchanges and infrastructure providers. Ask about sponsorship or an exchange referral partnership.</p>
+        <a class="button" href="mailto:admin@ratingplay.cc?subject=TokenGuard%20sponsorship%20or%20referral">Discuss a partnership ↗</a>
+      </article>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>Data by <a href="https://dexscreener.com/">DEX Screener</a> and <a href="https://gopluslabs.io/">GoPlus Security</a>. Screening signals are informational and do not guarantee tradability.</span><a href="https://quietstack-labs.github.io/">QuietStack Labs ↗</a></footer>
+</body>
+</html>
