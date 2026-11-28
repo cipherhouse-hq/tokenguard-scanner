@@ -70,6 +70,12 @@ details { border-top: 1px solid var(--line); margin: 12px 0; padding-top: 12px; 
 summary { cursor: pointer; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
 summary span { float: right; white-space: nowrap; }
 details code { display: block; margin-bottom: 12px; }
+.kit-preview .kit-files { margin-bottom: 10px; line-height: 1.7; }
+.kit-preview .kit-files code { display: inline; margin: 0; color: var(--text); }
+.code-preview { margin: 0 0 14px; padding: 12px; background: var(--bg); border: 1px solid var(--line); overflow-x: auto; font: .76rem/1.55 var(--mono); color: var(--text); }
+.code-preview code { display: block; margin: 0; white-space: pre; overflow-wrap: normal; }
+a.primary { display: inline-flex; align-items: center; text-decoration: none; gap: 6px; }
+a.primary s { opacity: .68; font-weight: 500; }
 .footer { color: var(--muted); font-size: .83rem; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-block: 26px; }
 @media(max-width: 800px) { .products { grid-template-columns: 1fr 1fr; } .product:first-child { grid-column: 1 / -1; } }
 @media(max-width: 575px) {
