@@ -16,7 +16,7 @@ nav { font-size: .875rem; flex-wrap: wrap; }
 a { color: inherit; text-underline-offset: .23em; }
 a:hover { color: var(--accent); }
 .brand { gap: 10px; font-weight: 800; text-decoration: none; }
-.mark { display: grid; place-items: center; width: 34px; height: 33px; background: var(--accent); color: var(--bg); font: 800 15px var(--mono); }
+.mark { flex-shrink: 0; }
 .hero { padding: clamp(44px, 8vw, 96px) 0 28px; }
 .eyebrow, label, .meta, .mono, .score span, #status { font-family: var(--mono); }
 .eyebrow { color: var(--accent); letter-spacing: .09em; font-size: .78rem; }
