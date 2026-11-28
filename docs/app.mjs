@@ -69,8 +69,9 @@ function render(selection, market, security, providerMessage) {
   const shareText = 'TokenGuard | ' + ticker + ' on ' + network + ' | ' + riskText +
     ' | Price ' + usd(market?.price, smallMoney) + ' | 24h volume ' + usd(market?.volume) +
     ' | Liquidity ' + usd(market?.liquidity);
-  const share = new URL('https://twitter.com/intent/tweet');
+  const share = new URL('https://x.com/intent/tweet');
   share.searchParams.set('text', shareText);
+  share.searchParams.set('via', 'cipher__house');
   share.searchParams.set('url', url.href);
   byId('share').href = share.href;
   status.textContent = providerMessage || (result.score == null ? 'Scan complete with incomplete contract signals.' : 'Scan complete.');

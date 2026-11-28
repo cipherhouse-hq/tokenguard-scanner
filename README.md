@@ -1,6 +1,8 @@
 # TokenGuard
 
-[Open the live scanner](https://quietstack-labs.github.io/tokenguard-scanner/)
+By [CipherHouse](https://cipherhouse-hq.github.io/) · [@cipher__house](https://x.com/cipher__house)
+
+[Open the live scanner](https://cipherhouse-hq.github.io/tokenguard-scanner/)
 
 TokenGuard retrieves live DEX market data and contract security signals for Ethereum, Base, Arbitrum One, BNB Chain and Polygon. Ticker matches can refer to different contracts. Match the network and full address before using the result. The browser calls [DEX Screener](https://docs.dexscreener.com/api/reference) and [GoPlus Security](https://docs.gopluslabs.io/reference/response-details) directly with no keys.
 
