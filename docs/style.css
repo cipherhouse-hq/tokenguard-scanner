@@ -65,6 +65,7 @@ button:disabled { opacity: .6; cursor: wait; }
 .product { min-width: 0; }
 .product h2 { font-size: 1.3rem; line-height: 1.15; }
 .product p { color: var(--muted); }
+.product > .button + p { margin-top: 10px; }
 details { border-top: 1px solid var(--line); margin: 12px 0; padding-top: 12px; }
 summary { cursor: pointer; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
 summary span { float: right; white-space: nowrap; }
