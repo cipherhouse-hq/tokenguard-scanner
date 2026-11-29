@@ -14,6 +14,11 @@ export const PRESETS = [
 ];
 const DEX = 'https://api.dexscreener.com';
 const SECURITY = 'https://api.gopluslabs.io/api/v1/token_security';
+const HONEYPOT = 'https://api.honeypot.is/v2/IsHoneypot';
+const HONEYPOT_CHAINS = new Set(['ethereum', 'base', 'bsc']);
+export const X402_API_BASE = 'https://cipherhouse-x402-api.pages.dev';
+export const ALERTS_PASS_BASE = 'https://cipherhouse-alerts.pages.dev';
+export const GUMROAD_KIT_URL = 'https://playmaster72.gumroad.com/l/tokenguard-scanner?offer_code=CYBER40';
 
 function number(value, max = Infinity) {
   if (typeof value !== 'number' &&
@@ -95,9 +100,87 @@ export function parseSecurity(payload, address) {
   };
 }
 
+export function parseHoneypot(payload, address) {
+  if (!payload || typeof payload !== 'object') return null;
+  const returned = payload.token?.address;
+  if (typeof returned === 'string' && returned.toLowerCase() !== address.toLowerCase()) return null;
+
+  const isHoneypot = typeof payload.honeypotResult?.isHoneypot === 'boolean' ? payload.honeypotResult.isHoneypot : null;
+  const simOk = typeof payload.simulationSuccess === 'boolean' ? payload.simulationSuccess : null;
+  const buyPct = number(payload.simulationResult?.buyTax, 100);
+  const sellPct = number(payload.simulationResult?.sellTax, 100);
+  const openSource = typeof payload.contractCode?.openSource === 'boolean' ? payload.contractCode.openSource : null;
+  const proxy = typeof payload.contractCode?.isProxy === 'boolean' ? payload.contractCode.isProxy : null;
+
+  const parsed = {
+    honeypot: isHoneypot,
+    cannotSell: simOk === true ? false : (simOk === false && isHoneypot === true ? true : null),
+    buyTax: buyPct == null ? null : Math.min(buyPct / 100, 1),
+    sellTax: sellPct == null ? null : Math.min(sellPct / 100, 1),
+    mintable: null, proxy, openSource,
+    balances: null, reclaim: null, blacklist: null, pause: null, taxControl: null, concentration: null
+  };
+  return Object.values(parsed).some(value => value !== null) ? parsed : null;
+}
+
+export function mergeSecurity(primary, fallback) {
+  if (!primary) return fallback ?? null;
+  if (!fallback) return primary;
+  const merged = { ...primary };
+  for (const key of Object.keys(merged)) {
+    if (merged[key] == null && fallback[key] != null) merged[key] = fallback[key];
+  }
+  return merged;
+}
+
+function hasCoreSignals(security) {
+  return Boolean(security && [security.honeypot, security.buyTax, security.sellTax].every(value => value != null));
+}
+
 export async function getSecurity(chain, address, signal, transport) {
-  const url = SECURITY + '/' + CHAINS[chain].id + '?contract_addresses=' + address;
-  return parseSecurity(await getJson(url, signal, transport), address);
+  const chainId = CHAINS[chain].id;
+  const goPlusUrl = SECURITY + '/' + chainId + '?contract_addresses=' + address;
+  let primary = null;
+  let primaryError = null;
+  try {
+    primary = parseSecurity(await getJson(goPlusUrl, signal, transport), address);
+  } catch (error) {
+    primaryError = error;
+  }
+  if (hasCoreSignals(primary) || !HONEYPOT_CHAINS.has(chain)) {
+    if (primaryError && !primary) throw primaryError;
+    return primary;
+  }
+  try {
+    const fallbackUrl = HONEYPOT + '?address=' + address + '&chainID=' + chainId;
+    const fallback = parseHoneypot(await getJson(fallbackUrl, signal, transport), address);
+    const merged = mergeSecurity(primary, fallback);
+    if (merged) return merged;
+  } catch {
+    // Fallback failure preserves primary result or original GoPlus error.
+  }
+  if (primaryError && !primary) throw primaryError;
+  return primary;
+}
+
+export function buildSnippets(chain, address, symbol = 'TOKEN') {
+  const safeChain = Object.hasOwn(CHAINS, chain) ? chain : 'base';
+  const safeAddress = ADDRESS.test(address ?? '') ? address.toLowerCase() : PRESETS[2][2];
+  const safeSymbol = /^[A-Za-z0-9._-]{1,16}$/.test(symbol ?? '') ? symbol : 'TOKEN';
+  return {
+    python: [
+      `# Guard ${safeSymbol} (${CHAINS[safeChain].name}) before signing a swap`,
+      `decision = check_swap(`,
+      `    Swap(chain="${safeChain}", token_in=USDC, token_out="${safeAddress}"),`,
+      `    max_tax_bps=500,  # fails closed on honeypot or >5% tax`,
+      `)`,
+      `if not decision.allowed: raise SwapBlockedError(decision)`
+    ].join('\n'),
+    curl: `curl -s "${X402_API_BASE}/v1/tokenguard?chain=${safeChain}&address=${safeAddress}"`,
+    alertsUrl: `${ALERTS_PASS_BASE}/?chain=${encodeURIComponent(safeChain)}&token=${encodeURIComponent(safeAddress)}`,
+    gumroadUrl: GUMROAD_KIT_URL,
+    x402Url: `${X402_API_BASE}/`
+  };
 }
 
 export function risk(security) {

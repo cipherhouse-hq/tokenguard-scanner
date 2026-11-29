@@ -1,4 +1,4 @@
-import { ADDRESS, CHAINS, PRESETS, findMarkets, getSecurity, risk } from './core.mjs';
+import { ADDRESS, CHAINS, PRESETS, buildSnippets, findMarkets, getSecurity, risk } from './core.mjs';
 
 const byId = id => document.getElementById(id);
 const queryInput = byId('query');
@@ -27,7 +27,7 @@ function startScan() {
   return active.signal;
 }
 
-function render(selection, market, security, providerMessage) {
+function render(selection, market, security, providerMessage, { updateHistory = true } = {}) {
   const result = risk(security);
   const network = CHAINS[selection.chain].name;
   const name = market?.symbol || 'Token contract';
@@ -63,7 +63,7 @@ function render(selection, market, security, providerMessage) {
   const url = new URL('./', location.href);
   url.searchParams.set('chain', selection.chain);
   url.searchParams.set('address', selection.address);
-  history.replaceState(null, '', url);
+  if (updateHistory) history.replaceState(null, '', url);
   const riskText = result.score == null ? 'score unavailable' : 'risk ' + score;
   const ticker = /^[A-Za-z0-9._-]{1,15}$/.test(market?.symbol ?? '') ? market.symbol : 'Token';
   const shareText = 'TokenGuard | ' + ticker + ' on ' + network + ' | ' + riskText +
@@ -74,11 +74,21 @@ function render(selection, market, security, providerMessage) {
   share.searchParams.set('via', 'cipher__house');
   share.searchParams.set('url', url.href);
   byId('share').href = share.href;
+
+  const snippets = buildSnippets(selection.chain, selection.address, ticker);
+  byId('automate-title').textContent = 'Automate pre-trade guard for ' + ticker + ' (' + network + ')';
+  byId('snippet-py').textContent = snippets.python;
+  byId('snippet-curl').textContent = snippets.curl;
+  byId('alerts-cta').href = snippets.alertsUrl;
+  byId('alerts-card-cta').href = snippets.alertsUrl;
+  byId('copy-py-status').textContent = '';
+  byId('copy-curl-status').textContent = '';
+
   status.textContent = providerMessage || (result.score == null ? 'Scan complete with incomplete contract signals.' : 'Scan complete.');
   report.hidden = false;
 }
 
-async function inspect(selection, marketPromise, signal) {
+async function inspect(selection, marketPromise, signal, options = {}) {
   status.textContent = 'Checking ' + CHAINS[selection.chain].name + ' contract signals…';
   const [market, security] = await Promise.allSettled([
     marketPromise,
@@ -88,12 +98,12 @@ async function inspect(selection, marketPromise, signal) {
   const messages = [];
   if (market.status === 'rejected') messages.push('DEX Screener unavailable.');
   else if (!market.value) messages.push('No matching base-token DEX pair was returned.');
-  if (security.status === 'rejected') messages.push('GoPlus unavailable. Retry to refresh security data.');
-  else if (!security.value) messages.push('GoPlus returned no contract security record.');
-  render(selection, market.value, security.value, messages.join(' '));
+  if (security.status === 'rejected') messages.push('Security providers unavailable. Retry to refresh contract data.');
+  else if (!security.value) messages.push('No contract security record was returned.');
+  render(selection, market.value, security.value, messages.join(' '), options);
 }
 
-async function scan(query, chain) {
+async function scan(query, chain, options = {}) {
   const signal = startScan();
   if (!ADDRESS.test(query) && (query.toLowerCase().startsWith('0x') || !/^[\p{L}\p{N}.$_-]{1,32}$/u.test(query))) {
     status.textContent = 'Enter an EVM address (0x plus 40 hex characters) or an exact ticker.';
@@ -101,7 +111,7 @@ async function scan(query, chain) {
   }
   if (chain && ADDRESS.test(query)) {
     const selection = { chain, address: query.toLowerCase() };
-    await inspect(selection, findMarkets(query, chain, signal).then(rows => rows[0]), signal);
+    await inspect(selection, findMarkets(query, chain, signal).then(rows => rows[0]), signal, options);
     return;
   }
 
@@ -114,7 +124,7 @@ async function scan(query, chain) {
       return;
     }
     if (candidates.length === 1) {
-      await inspect(candidates[0], candidates[0], signal);
+      await inspect(candidates[0], candidates[0], signal, options);
       return;
     }
     status.textContent = 'Multiple matches. Verify the network and address before selecting a contract.';
@@ -125,7 +135,7 @@ async function scan(query, chain) {
       button.addEventListener('click', () => {
         queryInput.value = candidate.address;
         chainInput.value = candidate.chain;
-        inspect(candidate, candidate, startScan());
+        inspect(candidate, candidate, startScan(), { updateHistory: true });
       });
       return button;
     }));
@@ -149,13 +159,23 @@ for (const [label, chain, address] of PRESETS) {
   });
   byId('presets').append(button);
 }
-byId('copy').addEventListener('click', async () => {
+async function copyText(text, statusNode, okMessage) {
   try {
-    await navigator.clipboard.writeText(byId('recipient').textContent);
-    byId('copy-status').textContent = 'Receiving address copied.';
+    await navigator.clipboard.writeText(text);
+    statusNode.textContent = okMessage;
   } catch {
-    byId('copy-status').textContent = 'Clipboard unavailable. Select the address to copy it manually.';
+    statusNode.textContent = 'Clipboard unavailable. Select the text to copy it manually.';
   }
+}
+
+byId('copy').addEventListener('click', () => {
+  copyText(byId('recipient').textContent, byId('copy-status'), 'Receiving address copied.');
+});
+byId('copy-py').addEventListener('click', () => {
+  copyText(byId('snippet-py').textContent, byId('copy-py-status'), 'Python guard snippet copied.');
+});
+byId('copy-curl').addEventListener('click', () => {
+  copyText(byId('snippet-curl').textContent, byId('copy-curl-status'), 'x402 curl command copied.');
 });
 
 const params = new URLSearchParams(location.search);
@@ -164,5 +184,8 @@ const initialAddress = params.get('address');
 if (Object.hasOwn(CHAINS, initialChain) && ADDRESS.test(initialAddress ?? '')) {
   queryInput.value = initialAddress;
   chainInput.value = initialChain;
-  scan(initialAddress, initialChain);
+  scan(initialAddress, initialChain, { updateHistory: true });
+} else {
+  const [, defaultChain, defaultAddress] = PRESETS[2];
+  scan(defaultAddress, defaultChain, { updateHistory: false });
 }

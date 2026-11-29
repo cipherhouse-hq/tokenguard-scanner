@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findMarkets, getSecurity, parseMarkets, parseSecurity, risk } from '../docs/core.mjs';
+import { buildSnippets, findMarkets, getSecurity, mergeSecurity, parseHoneypot, parseMarkets, parseSecurity, risk } from '../docs/core.mjs';
 
 const address = '0x' + 'a'.repeat(40);
 const other = '0x' + 'b'.repeat(40);
@@ -91,4 +91,51 @@ test('provider routing uses network-aware endpoints and rejects HTTP errors', as
   assert.equal((await findMarkets('ABC', '', undefined, transport)).length, 1);
   assert.equal((await getSecurity('base', address, undefined, transport)).sellTax, 0);
   await assert.rejects(getSecurity('ethereum', address, undefined, transport), /HTTP 429/);
+});
+
+test('parseHoneypot normalizes percentage taxes and rejects mismatched contract address', () => {
+  const payload = {
+    token: { address: address.toUpperCase() },
+    simulationSuccess: true,
+    honeypotResult: { isHoneypot: false },
+    simulationResult: { buyTax: 2.5, sellTax: 6 },
+    contractCode: { openSource: true, isProxy: false }
+  };
+  const parsed = parseHoneypot(payload, address);
+  assert.deepEqual([parsed.honeypot, parsed.cannotSell, parsed.buyTax, parsed.sellTax, parsed.openSource, parsed.proxy], [false, false, 0.025, 0.06, true, false]);
+  assert.equal(parseHoneypot({ ...payload, token: { address: other } }, address), null);
+});
+
+test('getSecurity falls back to Honeypot.is v2 when GoPlus fails or misses core signals', async () => {
+  const hpPayload = {
+    token: { address },
+    simulationSuccess: true,
+    honeypotResult: { isHoneypot: false },
+    simulationResult: { buyTax: 0, sellTax: 1 },
+    contractCode: { openSource: true, isProxy: false }
+  };
+  const transport429 = async url => {
+    if (url.startsWith('https://api.gopluslabs.io/')) return new Response('', { status: 429 });
+    if (url === 'https://api.honeypot.is/v2/IsHoneypot?address=' + address + '&chainID=8453') return new Response(JSON.stringify(hpPayload));
+    return new Response('', { status: 404 });
+  };
+  const recovered = await getSecurity('base', address, undefined, transport429);
+  assert.deepEqual([recovered.honeypot, recovered.sellTax, recovered.openSource], [false, 0.01, true]);
+
+  const transportPartial = async url => {
+    if (url.startsWith('https://api.gopluslabs.io/')) return new Response(JSON.stringify(response({ is_mintable: '1', is_proxy: '1' })));
+    if (url.startsWith('https://api.honeypot.is/v2/IsHoneypot')) return new Response(JSON.stringify(hpPayload));
+    return new Response('', { status: 404 });
+  };
+  const merged = await getSecurity('base', address, undefined, transportPartial);
+  assert.deepEqual([merged.mintable, merged.proxy, merged.honeypot, merged.sellTax], [true, true, false, 0.01]);
+  assert.equal(mergeSecurity(null, merged), merged);
+});
+
+test('buildSnippets generates contract-tailored Python, x402 curl and Alert Pass URL', () => {
+  const out = buildSnippets('base', address.toUpperCase(), 'AERO');
+  assert.match(out.python, /chain="base"/);
+  assert.match(out.python, new RegExp(address));
+  assert.equal(out.curl, `curl -s "https://cipherhouse-x402-api.pages.dev/v1/tokenguard?chain=base&address=${address}"`);
+  assert.equal(out.alertsUrl, `https://cipherhouse-alerts.pages.dev/?chain=base&token=${address}`);
 });

@@ -30,7 +30,7 @@
   <header class="mast">
     <div class="wrap bar">
       <a class="brand" href="./"><img class="mark" src="cipherhouse-logo.svg" alt="" width="34" height="34"> TokenGuard</a>
-      <nav aria-label="Sections"><a href="#scanner">Scanner</a><a href="#kit">Bot kit</a><a href="#audit">Audit</a></nav>
+      <nav aria-label="Sections"><a href="#scanner">Scanner</a><a href="#kit">Bot kit</a><a href="https://cipherhouse-alerts.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="alerts-click">Alerts ($9/mo) ↗</a><a href="https://cipherhouse-x402-api.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="x402-click">x402 API ↗</a><a href="https://cipherhouse-sponsors.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="sponsor-click">Sponsors ↗</a></nav>
     </div>
   </header>
   <main class="wrap">
@@ -60,8 +60,42 @@
         <div class="market" id="market"></div>
         <div class="flags-head"><h3>Contract signals</h3><p class="meta" id="coverage"></p></div>
         <ul id="flags" class="flags"></ul>
-        <p class="meta">Higher scores indicate more detected risk. Unknown signals reduce coverage. The holder metric sums up to 10 reported holders, excluding canonical burn addresses.</p>
-        <div class="report-actions"><a class="button" id="share" target="_blank" rel="noopener noreferrer" data-umami-event="share-x">Share Risk Card on X ↗</a><a class="button" href="https://playmaster72.gumroad.com/l/tokenguard-scanner?offer_code=CYBER40" target="_blank" rel="noopener noreferrer" data-umami-event="gumroad-click">Automate Checks · Bot Kit $17.40 (40% OFF) ↗</a><a id="dex-link" target="_blank" rel="noopener noreferrer" hidden>View DEX pair ↗</a></div>
+        <p class="meta">Higher scores indicate more detected risk. Unknown signals reduce coverage. Signals combine GoPlus Security with live Honeypot.is v2 simulation fallback on Ethereum, Base and BNB Chain. The holder metric sums up to 10 reported holders, excluding canonical burn addresses.</p>
+        <div class="report-actions"><a class="button" id="share" target="_blank" rel="noopener noreferrer" data-umami-event="share-x">Share Risk Card on X ↗</a><a class="primary" href="https://playmaster72.gumroad.com/l/tokenguard-scanner?offer_code=CYBER40" target="_blank" rel="noopener noreferrer" data-umami-event="gumroad-click">Automate Checks · Bot Kit $17.40 (-40%) ↗</a><a class="button" id="alerts-cta" href="https://cipherhouse-alerts.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="alerts-click">24/7 Watch · Alert Pass ($9/mo) ↗</a><a id="dex-link" target="_blank" rel="noopener noreferrer" hidden>View DEX pair ↗</a></div>
+        <div class="automate-strip" id="report-automate">
+          <div class="automate-head">
+            <div>
+              <p class="eyebrow">ZERO-FRICTION AUTOMATION</p>
+              <h3 id="automate-title">Guard this token automatically</h3>
+            </div>
+            <span class="meta">Tailored to the scanned contract · Instant ZIP or Pay-Per-Call</span>
+          </div>
+          <div class="automate-grid">
+            <div class="automate-card">
+              <div class="automate-card-head">
+                <strong>Self-Hosted Guard (Python / Node.js)</strong>
+                <button class="button btn-xs" id="copy-py" type="button">Copy code</button>
+              </div>
+              <pre class="code-preview"><code id="snippet-py"></code></pre>
+              <div class="actions">
+                <a class="primary" href="https://playmaster72.gumroad.com/l/tokenguard-scanner?offer_code=CYBER40" target="_blank" rel="noopener noreferrer" data-umami-event="gumroad-click">Unlock Full Bot Kit · <s>$29</s> $17.40 (CYBER40) ↗</a>
+                <span class="meta" id="copy-py-status" role="status"></span>
+              </div>
+            </div>
+            <div class="automate-card">
+              <div class="automate-card-head">
+                <strong>x402 Agent API ($0.005 Base USDC / call)</strong>
+                <button class="button btn-xs" id="copy-curl" type="button">Copy curl</button>
+              </div>
+              <pre class="code-preview"><code id="snippet-curl"></code></pre>
+              <div class="actions">
+                <a class="button" href="https://cipherhouse-x402-api.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="x402-click">Open x402 API Docs ↗</a>
+                <a class="button" id="alerts-card-cta" href="https://cipherhouse-alerts.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="alerts-click">Managed Alerts ($9/mo) ↗</a>
+                <span class="meta" id="copy-curl-status" role="status"></span>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </section>
     <section class="products" aria-label="Products and services">
@@ -82,8 +116,8 @@ if not decision.allowed:
         </details>
         <div class="actions"><a class="primary" href="https://playmaster72.gumroad.com/l/tokenguard-scanner?offer_code=CYBER40" target="_blank" rel="noopener noreferrer" data-umami-event="gumroad-click">Buy on Gumroad · <s>$29</s> $17.40 (40% OFF · Instant ZIP) ↗</a></div>
         <details id="checkout">
-          <summary>Direct checkout <span>29 USDC</span></summary>
-          <p>Send exactly <strong>29 native USDC</strong> over Base, Arbitrum One or Ethereum Mainnet to the receiving address below. Network fees are separate.</p>
+          <summary>Direct checkout <span>17.40 USDC (CYBER40)</span></summary>
+          <p>Send <strong>17.40 native USDC</strong> (CYBER40 40% OFF promo; regular 29 USDC) over Base, Arbitrum One or Ethereum Mainnet to the receiving address below. Network fees are separate.</p>
           <p class="meta">Confirm the token contract against <a href="https://developers.circle.com/stablecoins/usdc-contract-addresses" target="_blank" rel="noopener noreferrer">Circle’s network list</a>. Transfers are irreversible.</p>
           <code id="recipient">0x9bf9be52795B16B15984Cb031bA26A8718a05737</code>
           <div class="actions"><button class="button" id="copy" type="button">Copy address</button><a class="button" href="mailto:admin@ratingplay.cc?subject=TokenGuard%20Kit%20%E2%80%94%20USDC%20receipt&amp;body=Network%3A%20%0D%0ATransaction%20hash%3A%20%0D%0ADelivery%20email%3A%20">Email transaction hash ↗</a></div>
@@ -92,20 +126,24 @@ if not decision.allowed:
         </details>
       </article>
       <article class="product" id="audit">
-        <p class="eyebrow">FOR PROJECT TEAMS</p>
-        <h2>24h pre-launch security audit</h2>
-        <p>Request a scoped smart contract and dApp review before launch. Include the chain, repository and launch date. Scope, timing and fee are confirmed by email.</p>
-        <a class="button" href="mailto:admin@ratingplay.cc?subject=TokenGuard%20pre-launch%20audit&amp;body=Chain%3A%20%0D%0ARepository%3A%20%0D%0ALaunch%20date%3A%20%0D%0AReview%20scope%3A%20">Request an audit ↗</a>
+        <p class="eyebrow">MANAGED ALERTS &amp; API</p>
+        <h2>24/7 Alerts &amp; x402 API</h2>
+        <p>Skip self-hosting. Get instant Telegram/Discord honeypot &amp; Hyperliquid funding spike alerts for <strong>$9/mo</strong>, or call our Base USDC HTTP 402 risk API from your AI agent at <strong>$0.005/call</strong>.</p>
+        <div class="actions">
+          <a class="primary" href="https://cipherhouse-alerts.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="alerts-click">Alert Pass · $9/mo ↗</a>
+          <a class="button" href="https://cipherhouse-x402-api.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="x402-click">x402 Base USDC API ↗</a>
+        </div>
+        <p class="meta" style="margin-top:12px;">Need a 24h pre-launch smart contract review? <a href="mailto:admin@ratingplay.cc?subject=TokenGuard%20pre-launch%20audit&amp;body=Chain%3A%20%0D%0ARepository%3A%20%0D%0ALaunch%20date%3A%20%0D%0AReview%20scope%3A%20">Request a scoped audit ↗</a></p>
       </article>
       <article class="product" id="partners">
         <p class="eyebrow">FOR PARTNERS</p>
-        <h2>Exchange referral</h2>
+        <h2>Exchange &amp; Sponsors</h2>
         <a class="button" href="https://www.binance.com/register?ref=VV7NYW90" target="_blank" rel="sponsored noopener noreferrer" data-umami-event="binance-click">Trade on Binance ↗</a>
         <p class="meta">Affiliate link. TokenGuard may earn a commission if you sign up and trade. Availability varies by region.</p>
-        <a href="mailto:admin@ratingplay.cc?subject=TokenGuard%20sponsorship">Ask about sponsoring TokenGuard ↗</a>
+        <a class="button" href="https://cipherhouse-sponsors.pages.dev/" target="_blank" rel="noopener noreferrer" data-umami-event="sponsor-click">Sponsor CipherHouse · From $49/wk ↗</a>
       </article>
     </section>
   </main>
-  <footer class="wrap footer"><span>Data by <a href="https://dexscreener.com/">DEX Screener</a> and <a href="https://gopluslabs.io/">GoPlus Security</a>. Screening signals are informational and do not guarantee tradability.</span><span>By <a href="https://cipherhouse-hq.github.io/">CipherHouse</a> · <a href="https://cipherhouse-hq.github.io/crypto-alpha-scanner/">Crypto Alpha Scanner</a> · <a href="https://cipherhouse-hq.github.io/crypto-yield-gas-hub/">Yield &amp; Gas Hub</a> · <a href="https://cipherhouse-hq.github.io/base-usdc-allowance-check/">Base USDC Check</a> · <a href="https://x.com/cipher__house">@cipher__house</a> · <a href="https://github.com/cipherhouse-hq/tokenguard-scanner/issues/new" target="_blank" rel="noopener" data-umami-event="feedback-click">Feedback</a> · <a href="mailto:admin@ratingplay.cc?subject=Feedback-TokenGuard" target="_blank" rel="noopener" data-umami-event="feedback-click">Email feedback</a></span></footer>
+  <footer class="wrap footer"><span>Data by <a href="https://dexscreener.com/">DEX Screener</a>, <a href="https://gopluslabs.io/">GoPlus Security</a> and <a href="https://honeypot.is/">Honeypot.is</a>. Screening signals are informational and do not guarantee tradability.</span><span>By <a href="https://cipherhouse-hq.github.io/">CipherHouse</a> · <a href="https://cipherhouse-hq.github.io/crypto-alpha-scanner/">Crypto Alpha Scanner</a> · <a href="https://cipherhouse-hq.github.io/crypto-yield-gas-hub/">Yield &amp; Gas Hub</a> · <a href="https://cipherhouse-hq.github.io/base-usdc-allowance-check/">Base USDC Check</a> · <a href="https://cipherhouse-alerts.pages.dev/" data-umami-event="alerts-click">Alert Pass</a> · <a href="https://cipherhouse-x402-api.pages.dev/" data-umami-event="x402-click">x402 API</a> · <a href="https://cipherhouse-sponsors.pages.dev/" data-umami-event="sponsor-click">Sponsors</a> · <a href="https://x.com/cipher__house">@cipher__house</a> · <a href="https://github.com/cipherhouse-hq/tokenguard-scanner/issues/new" target="_blank" rel="noopener" data-umami-event="feedback-click">Feedback</a> · <a href="mailto:admin@ratingplay.cc?subject=Feedback-TokenGuard" target="_blank" rel="noopener" data-umami-event="feedback-click">Email feedback</a></span></footer>
 </body>
 </html>
