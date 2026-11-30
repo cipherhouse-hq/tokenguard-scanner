@@ -1,6 +1,7 @@
 export const CHAINS = {
   ethereum: { id: 1, name: 'Ethereum' },
   base: { id: 8453, name: 'Base' },
+  avalanche: { id: 43114, name: 'Avalanche C-Chain' },
   arbitrum: { id: 42161, name: 'Arbitrum' },
   bsc: { id: 56, name: 'BNB Chain' },
   polygon: { id: 137, name: 'Polygon' }
@@ -8,8 +9,10 @@ export const CHAINS = {
 export const ADDRESS = /^0x[0-9a-f]{40}$/i;
 export const PRESETS = [
   ['Base USDC', 'base', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'],
-  ['PEPE', 'ethereum', '0x6982508145454ce325ddbe47a25d4ec3d2311933'],
+  ['AVAX USDC', 'avalanche', '0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e'],
+  ['JOE (AVAX)', 'avalanche', '0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd'],
   ['AERO', 'base', '0x940181a94a35a4569e4529a3cdfb74e38fd98631'],
+  ['PEPE', 'ethereum', '0x6982508145454ce325ddbe47a25d4ec3d2311933'],
   ['WBTC', 'ethereum', '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599']
 ];
 const DEX = 'https://api.dexscreener.com';
@@ -18,7 +21,7 @@ const HONEYPOT = 'https://api.honeypot.is/v2/IsHoneypot';
 const HONEYPOT_CHAINS = new Set(['ethereum', 'base', 'bsc']);
 export const X402_API_BASE = 'https://cipherhouse-x402-api.pages.dev';
 export const ALERTS_PASS_BASE = 'https://cipherhouse-alerts.pages.dev';
-export const GUMROAD_KIT_URL = 'https://playmaster72.gumroad.com/l/tokenguard-scanner?offer_code=CYBER40';
+export const GUMROAD_KIT_URL = 'https://quietstacklabs.gumroad.com/l/tokenguard-scanner?offer_code=CYBER40';
 
 function number(value, max = Infinity) {
   if (typeof value !== 'number' &&
@@ -176,7 +179,7 @@ export function buildSnippets(chain, address, symbol = 'TOKEN') {
       `)`,
       `if not decision.allowed: raise SwapBlockedError(decision)`
     ].join('\n'),
-    curl: `curl -s "${X402_API_BASE}/v1/tokenguard?chain=${safeChain}&address=${safeAddress}"`,
+    curl: `curl -s "${X402_API_BASE}/v1/pro/tokenguard?chain=${safeChain}&address=${safeAddress}"`,
     alertsUrl: `${ALERTS_PASS_BASE}/?chain=${encodeURIComponent(safeChain)}&token=${encodeURIComponent(safeAddress)}`,
     gumroadUrl: GUMROAD_KIT_URL,
     x402Url: `${X402_API_BASE}/`

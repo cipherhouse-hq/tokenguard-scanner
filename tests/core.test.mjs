@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildSnippets, findMarkets, getSecurity, mergeSecurity, parseHoneypot, parseMarkets, parseSecurity, risk } from '../docs/core.mjs';
+import { CHAINS, buildSnippets, findMarkets, getSecurity, mergeSecurity, parseHoneypot, parseMarkets, parseSecurity, risk } from '../docs/core.mjs';
 
 const address = '0x' + 'a'.repeat(40);
 const other = '0x' + 'b'.repeat(40);
@@ -136,6 +136,56 @@ test('buildSnippets generates contract-tailored Python, x402 curl and Alert Pass
   const out = buildSnippets('base', address.toUpperCase(), 'AERO');
   assert.match(out.python, /chain="base"/);
   assert.match(out.python, new RegExp(address));
-  assert.equal(out.curl, `curl -s "https://cipherhouse-x402-api.pages.dev/v1/tokenguard?chain=base&address=${address}"`);
+  assert.equal(out.curl, `curl -s "https://cipherhouse-x402-api.pages.dev/v1/pro/tokenguard?chain=base&address=${address}"`);
   assert.equal(out.alertsUrl, `https://cipherhouse-alerts.pages.dev/?chain=base&token=${address}`);
+});
+
+test('Avalanche C-Chain (43114) supported in CHAINS, PRESETS, parseMarkets, getSecurity and buildSnippets', async () => {
+  const avaxUsdc = '0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e';
+  const rows = [
+    {
+      chainId: 'avalanche',
+      dexId: 'traderjoe',
+      url: 'https://dexscreener.com/avalanche/0xpair',
+      baseToken: { address: avaxUsdc, symbol: 'USDC', name: 'USD Coin' },
+      quoteToken: { symbol: 'WAVAX' },
+      priceUsd: '1.0001',
+      liquidity: { usd: 42000000 },
+      volume: { h24: 18500000 },
+      fdv: 1200000000
+    }
+  ];
+  const parsed = parseMarkets(rows, avaxUsdc, 'avalanche');
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].chain, 'avalanche');
+  assert.equal(CHAINS[parsed[0].chain].id, 43114);
+  assert.equal(CHAINS[parsed[0].chain].name, 'Avalanche C-Chain');
+
+  let calledUrl = '';
+  const mockTransport = async (url) => {
+    calledUrl = url;
+    return new Response(JSON.stringify({
+      code: 1,
+      result: {
+        [avaxUsdc]: {
+          is_honeypot: '0',
+          cannot_sell_all: '0',
+          buy_tax: '0',
+          sell_tax: '0',
+          is_open_source: '1',
+          is_mintable: '0',
+          is_proxy: '1'
+        }
+      }
+    }));
+  };
+  const sec = await getSecurity('avalanche', avaxUsdc, undefined, mockTransport);
+  assert.equal(calledUrl, `https://api.gopluslabs.io/api/v1/token_security/43114?contract_addresses=${avaxUsdc}`);
+  assert.equal(sec.honeypot, false);
+  assert.equal(sec.openSource, true);
+
+  const snip = buildSnippets('avalanche', avaxUsdc.toUpperCase(), 'USDC');
+  assert.match(snip.python, /Avalanche C-Chain/);
+  assert.match(snip.python, /chain="avalanche"/);
+  assert.equal(snip.curl, `curl -s "https://cipherhouse-x402-api.pages.dev/v1/pro/tokenguard?chain=avalanche&address=${avaxUsdc}"`);
 });
