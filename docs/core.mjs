@@ -21,7 +21,7 @@ const HONEYPOT = 'https://api.honeypot.is/v2/IsHoneypot';
 const HONEYPOT_CHAINS = new Set(['ethereum', 'base', 'bsc']);
 export const X402_API_BASE = 'https://cipherhouse-x402-api.pages.dev';
 export const ALERTS_PASS_BASE = 'https://cipherhouse-alerts.pages.dev';
-export const GUMROAD_KIT_URL = 'https://quietstacklabs.gumroad.com/l/tokenguard-scanner?offer_code=CYBER40';
+export const GUMROAD_KIT_URL = 'https://cipherhouse-hq.github.io/tokenguard-scanner/#recipient';
 
 function number(value, max = Infinity) {
   if (typeof value !== 'number' &&
